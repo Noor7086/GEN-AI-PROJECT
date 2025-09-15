@@ -1,0 +1,88 @@
+{
+  "name": "Wikipedia Agent (Gemini)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ask-agent",
+        "responseMode": "onReceived",
+        "responseData": "allEntries"
+      },
+      "id": "Webhook_1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 200]
+    },
+    {
+      "parameters": {
+        "model": "gemini-1.5-flash",
+        "temperature": 0.7
+      },
+      "id": "ChatModel_1",
+      "name": "Chat Model (Gemini)",
+      "type": "n8n-nodes-base.chatModel.gemini",
+      "typeVersion": 1,
+      "credentials": {
+        "googleGeminiApi": {
+          "id": "AIzaSyBSbxKoqdwygbCJLiuC9-9oCCb38tbk-P0"
+        }
+      },
+      "position": [400, 100]
+    },
+    {
+      "parameters": {
+        "agentType": "chatAgent",
+        "chatModel": "Chat Model (Gemini)",
+        "tools": ["Wikipedia Tool"]
+      },
+      "id": "Agent_1",
+      "name": "Agent",
+      "type": "n8n-nodes-base.agent",
+      "typeVersion": 1,
+      "position": [600, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{{$json[\"query\"]}}",
+        "responseFormat": "json"
+      },
+      "id": "Wikipedia_1",
+      "name": "Wikipedia Tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {},
+      "id": "Return_1",
+      "name": "Return Output",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 200]
+    }
+  ],
+  "connections": {
+    "Webhook_1": {
+      "main": [
+        [
+          { "node": "Agent_1", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Agent_1": {
+      "main": [
+        [
+          { "node": "Return_1", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Wikipedia_1": {
+      "main": [
+        [
+          { "node": "Agent_1", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.chatInput }}",
+        "options": {
+          "systemMessage": "You are Study Buddy, an assistant built to help students. \n- For factual questions, use \"wikipedia_search\".\n- For math, use \"calculator\".\nKeep answers short, clear, and friendly.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -512,
+        48
+      ],
+      "id": "0ab1caa8-ad94-4a27-986b-591519147d54",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        256
+      ],
+      "id": "2e19d36a-5f60-4b2c-be22-5632a3e0ab82",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OFxGPXHIiWJdj28P",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        224
+      ],
+      "id": "899e8384-d331-46f7-b842-12ce830016e7",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        48
+      ],
+      "id": "ce2a9893-9999-4f20-85f5-7d9df68817ce",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        272
+      ],
+      "id": "0d13eba5-b166-4437-973d-dd33236e66a6",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "study-buddy",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -784,
+        48
+      ],
+      "id": "a77a0d0c-27d8-41b6-82e9-ef55854ac7ea",
+      "name": "Webhook",
+      "webhookId": "51645a62-e004-4dc2-a363-5f189cab00db"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "35d7d62b-8d86-4d98-8ca6-7519a095cde5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3ebd11ae3dcfc5a14d32080792bb62e92a9acdb4539d0e019f8e8701d6f9eda6"
+  },
+  "id": "d2ISZW6AscMlqa7v",
+  "tags": []
+}
